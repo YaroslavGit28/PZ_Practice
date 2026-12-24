@@ -1,0 +1,30 @@
+
+name: FitnessClub CI
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  pull_request:
+    branches: [ "main", "master" ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Получение исходного кода
+        uses: actions/checkout@v4
+
+      - name: Установка .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Восстановление зависимостей
+        run: dotnet restore FitnessClub.sln
+
+      - name: Сборка проекта
+        run: dotnet build FitnessClub.sln --configuration Release --no-restore
+
+      - name: Запуск тестов
+        run: dotnet test FitnessClub.Tests/FitnessClub.Tests.csproj --configuration Release --no-build --logger "console;verbosity=normal"
