@@ -27,4 +27,4 @@ jobs:
         run: dotnet build FitnessClub.sln --configuration Release --no-restore
 
       - name: Запуск тестов
-        run: dotnet test FitnessClub.Tests/FitnessClub.Tests.csproj --configuration Release --no-build --logger "console;verbosity=normal"
+        run: dotnet test FitnessClub.Tests/FitnessClub.Tests.csproj --configuration Release --logger "console;verbosity=normal"
