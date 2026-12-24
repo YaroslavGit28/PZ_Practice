@@ -1,7 +1,7 @@
-
 using System.ComponentModel.DataAnnotations;
 using System.Net;
 using FitnessClub.Web.Data;
+using FitnessClub.Web.Services;
 using FitnessClub.Web.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
@@ -218,28 +218,26 @@ public class IpAccessModel : PageModel
 
         CurrentIp = ip;
 
-        return await _context.IpAccesses
-            .AnyAsync(x =>
-                x.IpAddress == ip &&
-                x.Role == "Администратор" &&
-                (x.ExpiresAt == null ||
-                 x.ExpiresAt > DateTime.UtcNow));
+        var access = await _context.IpAccesses
+            .FirstOrDefaultAsync(x => x.IpAddress == ip);
+
+        if (access == null)
+            return false;
+
+        return IpAccessRules.IsAllowed(
+            ip,
+            access.IpAddress,
+            access.Role,
+            access.ExpiresAt,
+            DateTime.UtcNow
+        );
     }
 
     private string? GetNormalizedRemoteIp()
     {
-        var remoteIp = HttpContext.Connection.RemoteIpAddress;
-
-        if (remoteIp == null)
-            return null;
-
-        if (remoteIp.IsIPv4MappedToIPv6)
-            remoteIp = remoteIp.MapToIPv4();
-
-        if (IPAddress.IsLoopback(remoteIp))
-            remoteIp = IPAddress.Loopback;
-
-        return remoteIp.ToString();
+        return IpAccessRules.NormalizeIp(
+            HttpContext.Connection.RemoteIpAddress?.ToString()
+        );
     }
 
     private async Task LoadDataAsync()
