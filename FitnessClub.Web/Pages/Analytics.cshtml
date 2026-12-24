@@ -1,0 +1,140 @@
+
+@page
+@model FitnessClub.Web.Pages.AnalyticsModel
+
+@{
+    ViewData["Title"] = "Аналитика";
+}
+
+<style>
+    .analytics-header {
+        margin-bottom: 28px;
+    }
+
+    .analytics-header h1 {
+        color: #17243b;
+        font-weight: 800;
+    }
+
+    .analytics-card {
+        background: white;
+        border: 1px solid #e8edf4;
+        border-radius: 14px;
+        padding: 22px;
+        margin-bottom: 22px;
+        box-shadow: 0 4px 14px rgba(20, 35, 60, .04);
+    }
+
+    .analytics-card h4 {
+        color: #17243b;
+        font-weight: 700;
+        margin-bottom: 18px;
+    }
+
+    .analytics-table th {
+        color: #68758a;
+        font-weight: 600;
+        font-size: 13px;
+        border-bottom-width: 1px;
+    }
+
+    .analytics-table td {
+        padding-top: 13px;
+        padding-bottom: 13px;
+        vertical-align: middle;
+    }
+
+    .metric-value {
+        color: #168c70;
+        font-weight: 700;
+    }
+
+    .analytics-note {
+        color: #68758a;
+        font-size: 13px;
+        margin-top: 12px;
+    }
+
+    .empty-state {
+        color: #68758a;
+        padding: 15px 0;
+    }
+</style>
+
+<div class="analytics-header">
+    <h1>Аналитика фитнес-клуба</h1>
+    <p class="text-muted">
+        Отчёты по оформленным абонементам и посещаемости клуба.
+    </p>
+</div>
+
+<div class="analytics-card">
+    <h4>Выручка по месяцам</h4>
+
+    @if (Model.Revenue.Count == 0)
+    {
+        <div class="empty-state">Данные об абонементах отсутствуют.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table analytics-table">
+                <thead>
+                    <tr>
+                        <th>Месяц</th>
+                        <th>Количество абонементов</th>
+                        <th>Сумма</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.Revenue)
+                    {
+                        <tr>
+                            <td>@item.PeriodLabel</td>
+                            <td>@item.TotalCount</td>
+                            <td class="metric-value">
+                                @item.TotalAmount.ToString("N2") ₽
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+
+    <div class="analytics-note">
+        Сумма рассчитывается по стоимости абонементов и месяцу начала их действия.
+        Это не отчёт по фактически проведённым платежам.
+    </div>
+</div>
+
+<div class="analytics-card">
+    <h4>Загрузка по дням недели</h4>
+
+    @if (Model.Occupancy.Count == 0)
+    {
+        <div class="empty-state">Данных о состоявшихся посещениях пока нет.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table analytics-table">
+                <thead>
+                    <tr>
+                        <th>День недели</th>
+                        <th>Количество посещений</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.Occupancy)
+                    {
+                        <tr>
+                            <td>@item.PeriodLabel</td>
+                            <td class="metric-value">@item.TotalCount</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

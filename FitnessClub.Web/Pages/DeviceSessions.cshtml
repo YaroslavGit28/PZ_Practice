@@ -1,0 +1,178 @@
+
+@page
+@model FitnessClub.Web.Pages.DeviceSessionsModel
+
+@{
+    ViewData["Title"] = "Сессии устройств";
+}
+
+<div class="container py-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">Сессии устройств</h2>
+            <p class="text-muted mb-0">
+                Управление подключениями клиентов фитнес-клуба
+            </p>
+        </div>
+
+        <span class="badge bg-primary fs-6">
+            Всего: @Model.Sessions.Count
+        </span>
+    </div>
+
+    @if (TempData["SessionMessage"] != null)
+    {
+        <div class="alert alert-info alert-dismissible fade show">
+            @TempData["SessionMessage"]
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert">
+            </button>
+        </div>
+    }
+
+    <div class="alert alert-light border shadow-sm">
+        <strong>Текущий IP администратора:</strong>
+        <code>@Model.CurrentIp</code>
+    </div>
+
+    <div class="card shadow-sm border-0">
+        <div class="card-body">
+
+            @if (Model.Sessions.Count == 0)
+            {
+                <div class="text-center py-5">
+                    <h5>Сессий пока нет</h5>
+                    <p class="text-muted mb-0">
+                        Когда клиенты войдут в личный кабинет,
+                        их устройства появятся здесь.
+                    </p>
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+
+                        <thead class="table-light">
+                            <tr>
+                                <th>ID</th>
+                                <th>Клиент</th>
+                                <th>Устройство</th>
+                                <th>IP-адрес</th>
+                                <th>Создана</th>
+                                <th>Последняя активность</th>
+                                <th>Истекает</th>
+                                <th>Статус</th>
+                                <th>Действие</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach (var session in Model.Sessions)
+                            {
+                                var expired =
+                                    session.ExpiresAt <= DateTime.UtcNow;
+
+                                var revoked = session.IsRevoked;
+
+                                <tr>
+                                    <td>
+                                        <strong>@session.Id</strong>
+                                    </td>
+
+                                    <td>
+                                        @(session.Client?.FullName
+                                            ?? "Клиент не найден")
+                                    </td>
+
+                                    <td style="max-width: 220px;">
+                                        <span class="small text-break">
+                                            @(session.Device ?? "Неизвестно")
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <code>@session.CurrentIp</code>
+                                    </td>
+
+                                    <td>
+                                        @(session.CreatedAt.ToLocalTime()
+                                            .ToString("dd.MM.yyyy HH:mm"))
+                                    </td>
+
+                                    <td>
+                                        @(session.LastActivityAt.ToLocalTime()
+                                            .ToString("dd.MM.yyyy HH:mm"))
+                                    </td>
+
+                                    <td>
+                                        @(session.ExpiresAt.ToLocalTime()
+                                            .ToString("dd.MM.yyyy HH:mm"))
+                                    </td>
+
+                                    <td>
+                                        @if (revoked)
+                                        {
+                                            <span class="badge bg-danger">
+                                                Отозвана
+                                            </span>
+                                        }
+                                        else if (expired)
+                                        {
+                                            <span class="badge bg-secondary">
+                                                Истекла
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-success">
+                                                Активна
+                                            </span>
+                                        }
+                                    </td>
+
+                                    <td>
+                                        @if (!revoked && !expired)
+                                        {
+                                            <form method="post"
+                                                  asp-page-handler="Revoke"
+                                                  onsubmit="return confirm('Отозвать доступ этого устройства?');">
+
+                                                <input type="hidden"
+                                                       name="sessionId"
+                                                       value="@session.Id" />
+
+                                                <button type="submit"
+                                                        class="btn btn-sm btn-outline-danger">
+                                                    <i class="bi bi-x-circle"></i>
+                                                    Отозвать
+                                                </button>
+                                            </form>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted small">
+                                                Недоступно
+                                            </span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+
+                    </table>
+                </div>
+            }
+
+        </div>
+    </div>
+
+    <div class="mt-3 text-muted small">
+        <i class="bi bi-info-circle"></i>
+        Сессии автоматически истекают по окончании установленного TTL.
+        Отозванные подключения больше не должны предоставлять доступ.
+    </div>
+
+</div>

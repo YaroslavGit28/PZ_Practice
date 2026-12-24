@@ -1,0 +1,9 @@
+
+.git
+.gitignore
+**/bin/
+**/obj/
+.vscode/
+**/appsettings.Development.json
+*.user
+*.suo

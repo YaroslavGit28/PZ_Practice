@@ -1,0 +1,245 @@
+
+@page
+@model FitnessClub.Web.Pages.MembershipsModel
+
+@{
+    ViewData["Title"] = "Управление абонементами";
+}
+
+<style>
+    .page-header {
+        margin-bottom: 25px;
+    }
+
+    .page-header h1 {
+        font-weight: 800;
+        color: #17243b;
+    }
+
+    .membership-card {
+        background: white;
+        border: 1px solid #e8edf4;
+        border-radius: 14px;
+        padding: 22px;
+        margin-bottom: 18px;
+        box-shadow: 0 4px 14px rgba(20, 35, 60, .04);
+    }
+
+    .membership-card h5 {
+        font-weight: 700;
+        color: #17243b;
+    }
+
+    .membership-info {
+        color: #68758a;
+        font-size: 14px;
+    }
+
+    .action-form {
+        display: flex;
+        align-items: end;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-top: 18px;
+    }
+
+    .action-form .form-group {
+        min-width: 150px;
+    }
+
+    .btn-extend {
+        background: #168c70;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        padding: 9px 18px;
+        font-weight: 600;
+    }
+
+    .btn-extend:hover {
+        background: #11765e;
+        color: white;
+    }
+
+    .btn-visits {
+        background: #2867c7;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        padding: 9px 18px;
+        font-weight: 600;
+    }
+
+    .btn-visits:hover {
+        background: #1d50a0;
+        color: white;
+    }
+
+    .date-badge {
+        display: inline-block;
+        background: #e8f8f2;
+        color: #168c70;
+        padding: 5px 10px;
+        border-radius: 7px;
+        font-weight: 600;
+    }
+
+    .section-divider {
+        border: 0;
+        border-top: 1px solid #e8edf4;
+        margin: 20px 0;
+    }
+
+    .action-title {
+        font-weight: 700;
+        color: #17243b;
+        margin-bottom: 10px;
+    }
+</style>
+
+<div class="page-header">
+    <h1>Управление абонементами</h1>
+    <p class="text-muted">
+        Продление срока действия и добавление посещений клиентам фитнес-клуба.
+    </p>
+</div>
+
+@if (!string.IsNullOrEmpty(Model.Message))
+{
+    <div class="alert alert-success">
+        @Model.Message
+    </div>
+}
+
+@if (!ModelState.IsValid)
+{
+    <div class="alert alert-danger">
+        <div asp-validation-summary="All"></div>
+    </div>
+}
+
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="membership-card">
+            <div class="membership-info">Всего абонементов</div>
+            <h2>@Model.MembershipList.Count</h2>
+        </div>
+    </div>
+</div>
+
+@if (Model.MembershipList.Count == 0)
+{
+    <div class="alert alert-info">
+        Абонементы пока отсутствуют.
+    </div>
+}
+else
+{
+    @foreach (var item in Model.MembershipList)
+    {
+        <div class="membership-card">
+            <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+                <div>
+                    <h5>@item.Client?.FullName</h5>
+                    <div class="membership-info">
+                        Абонемент: @item.Type
+                    </div>
+                    <div class="membership-info">
+                        Номер: @item.ExternalId
+                    </div>
+                </div>
+
+                <div class="text-end">
+                    <div class="membership-info">Дата окончания</div>
+                    <div class="date-badge">
+                        @item.EndDate.ToString("dd.MM.yyyy")
+                    </div>
+                </div>
+            </div>
+
+            <div class="row mt-3">
+                <div class="col-md-4">
+                    <div class="membership-info">Начало действия</div>
+                    <strong>@item.StartDate.ToString("dd.MM.yyyy")</strong>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="membership-info">Остаток посещений</div>
+                    <strong>
+                        @(item.RemainingVisits?.ToString() ?? "Безлимит")
+                    </strong>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="membership-info">Стоимость</div>
+                    <strong>@item.Price.ToString("N2") ₽</strong>
+                </div>
+            </div>
+
+            <hr class="section-divider" />
+
+            <div class="action-title">Продление срока действия</div>
+
+            <form method="post"
+                  asp-page-handler="Extend"
+                  class="action-form">
+
+                <input type="hidden" name="MembershipId" value="@item.Id" />
+
+                <div class="form-group">
+                    <label class="form-label">Продлить на дней</label>
+                    <input type="number"
+                           name="ExtensionDays"
+                           value="30"
+                           min="1"
+                           max="365"
+                           class="form-control"
+                           required />
+                </div>
+
+                <button type="submit" class="btn-extend">
+                    Продлить абонемент
+                </button>
+            </form>
+
+            @if (item.RemainingVisits.HasValue)
+            {
+                <hr class="section-divider" />
+
+                <div class="action-title">Добавление посещений</div>
+
+                <form method="post"
+                      asp-page-handler="AddVisits"
+                      class="action-form">
+
+                    <input type="hidden"
+                           name="MembershipId"
+                           value="@item.Id" />
+
+                    <div class="form-group">
+                        <label class="form-label">Количество посещений</label>
+                        <input type="number"
+                               name="AddedVisits"
+                               value="5"
+                               min="1"
+                               max="100"
+                               class="form-control"
+                               required />
+                    </div>
+
+                    <button type="submit" class="btn-visits">
+                        <i class="bi bi-plus-circle"></i>
+                        Добавить посещения
+                    </button>
+                </form>
+            }
+            else
+            {
+                <hr class="section-divider" />
+                <div class="alert alert-info mb-0">
+                    Абонемент безлимитный. Добавление посещений не требуется.
+                </div>
+            }
+        </div>
+    }
+}

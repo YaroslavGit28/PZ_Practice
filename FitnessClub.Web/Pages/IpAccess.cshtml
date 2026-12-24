@@ -1,0 +1,327 @@
+
+@page
+@model FitnessClub.Web.Pages.IpAccessModel
+
+@{
+    ViewData["Title"] = "Управление IP-доступом";
+}
+
+<style>
+    .page-header {
+        margin-bottom: 25px;
+    }
+
+    .page-header h1 {
+        color: #17243b;
+        font-weight: 800;
+    }
+
+    .panel {
+        background: white;
+        border: 1px solid #e8edf4;
+        border-radius: 14px;
+        padding: 24px;
+        margin-bottom: 22px;
+        box-shadow: 0 4px 14px rgba(20, 35, 60, .04);
+    }
+
+    .panel h4 {
+        color: #17243b;
+        font-weight: 700;
+        margin-bottom: 20px;
+    }
+
+    .current-ip {
+        display: inline-block;
+        padding: 6px 11px;
+        border-radius: 8px;
+        background: #e8f8f2;
+        color: #168c70;
+        font-weight: 700;
+        font-size: 13px;
+    }
+
+    .ip-address {
+        font-weight: 700;
+        color: #17243b;
+    }
+
+    .device-text {
+        color: #68758a;
+        font-size: 13px;
+    }
+
+    .btn-save {
+        background: #168c70;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        padding: 10px 20px;
+        font-weight: 600;
+    }
+
+    .btn-save:hover {
+        background: #11765e;
+        color: white;
+    }
+
+    .status-active {
+        color: #168c70;
+        font-weight: 700;
+    }
+
+    .status-expired {
+        color: #dc3545;
+        font-weight: 700;
+    }
+
+    .status-unlimited {
+        color: #2867c7;
+        font-weight: 700;
+    }
+
+    .table th {
+        color: #68758a;
+        font-size: 13px;
+        white-space: nowrap;
+    }
+
+    .table td {
+        vertical-align: middle;
+    }
+</style>
+
+<div class="page-header">
+    <h1>Управление IP-доступом</h1>
+    <p class="text-muted">
+        Управление устройствами, ролями пользователей и сроками доступа.
+    </p>
+
+    <span class="current-ip">
+        Текущий административный IP: @Model.CurrentIp
+    </span>
+</div>
+
+@if (!string.IsNullOrEmpty(Model.Message))
+{
+    <div class="alert alert-info">
+        @Model.Message
+    </div>
+}
+
+<div asp-validation-summary="All" class="alert alert-danger"></div>
+
+<div class="panel">
+    <h4>Добавить или обновить IP-адрес</h4>
+
+    <form method="post" asp-page-handler="Add">
+        <div class="row g-3">
+            <div class="col-md-4">
+                <label asp-for="NewIpAddress" class="form-label">
+                    IP-адрес
+                </label>
+                <input asp-for="NewIpAddress"
+                       class="form-control"
+                       placeholder="192.168.1.25" />
+                <span asp-validation-for="NewIpAddress"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="col-md-4">
+                <label asp-for="NewRole" class="form-label">
+                    Роль
+                </label>
+                <select asp-for="NewRole" class="form-select">
+                    <option value="Клиент">Клиент</option>
+                    <option value="Администратор">Администратор</option>
+                    <option value="Запрещён">Запрещён</option>
+                </select>
+            </div>
+
+            <div class="col-md-4">
+                <label asp-for="NewClientId" class="form-label">
+                    Клиент
+                </label>
+                <select asp-for="NewClientId"
+                        asp-items="Model.Clients"
+                        class="form-select">
+                    <option value="">Не выбран</option>
+                </select>
+                <small class="text-muted">
+                    Обязательно для роли «Клиент».
+                </small>
+            </div>
+
+            <div class="col-md-4">
+                <label asp-for="NewDevice" class="form-label">
+                    Устройство
+                </label>
+                <input asp-for="NewDevice"
+                       class="form-control"
+                       placeholder="Телефон Wi-Fi" />
+            </div>
+
+            <div class="col-md-4">
+                <label asp-for="NewTtlHours" class="form-label">
+                    TTL (часы)
+                </label>
+                <input asp-for="NewTtlHours"
+                       type="number"
+                       min="1"
+                       max="8760"
+                       class="form-control" />
+                <small class="text-muted">
+                    От 1 до 8760 часов. Пустое значение — бессрочно.
+                </small>
+                <span asp-validation-for="NewTtlHours"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="col-md-4">
+                <label asp-for="NewComment" class="form-label">
+                    Комментарий
+                </label>
+                <input asp-for="NewComment"
+                       class="form-control"
+                       placeholder="Описание устройства" />
+            </div>
+        </div>
+
+        <button type="submit" class="btn-save mt-4">
+            Сохранить доступ
+        </button>
+    </form>
+</div>
+
+<div class="panel">
+    <h4>Список разрешённых и заблокированных IP</h4>
+
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>IP-адрес</th>
+                    <th>Роль</th>
+                    <th>Клиент</th>
+                    <th>Устройство</th>
+                    <th>TTL</th>
+                    <th>Статус доступа</th>
+                    <th>Действует до</th>
+                    <th>Действие</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @foreach (var item in Model.AccessList)
+                {
+                    var expired = item.ExpiresAt.HasValue &&
+                                  item.ExpiresAt.Value <= DateTime.UtcNow;
+
+                    <tr>
+                        <td>
+                            <div class="ip-address">
+                                @item.IpAddress
+                            </div>
+
+                            @if (item.IpAddress == Model.CurrentIp)
+                            {
+                                <span class="current-ip mt-1">
+                                    Текущий IP
+                                </span>
+                            }
+                        </td>
+
+                        <td>
+                            @if (item.Role == "Администратор")
+                            {
+                                <span class="badge bg-primary">
+                                    Администратор
+                                </span>
+                            }
+                            else if (item.Role == "Клиент")
+                            {
+                                <span class="badge bg-success">
+                                    Клиент
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-danger">
+                                    Запрещён
+                                </span>
+                            }
+                        </td>
+
+                        <td>
+                            @(item.Client?.FullName ?? "—")
+                        </td>
+
+                        <td>
+                            <div>@(item.Device ?? "—")</div>
+                            <div class="device-text">
+                                @(item.Comment ?? "")
+                            </div>
+                        </td>
+
+                        <td>
+                            @(item.TtlHours.HasValue
+                                ? item.TtlHours + " ч."
+                                : "Без ограничений")
+                        </td>
+
+                        <td>
+                            @if (item.Role == "Запрещён")
+                            {
+                                <span class="status-expired">
+                                    Заблокирован
+                                </span>
+                            }
+                            else if (expired)
+                            {
+                                <span class="status-expired">
+                                    Срок истёк
+                                </span>
+                            }
+                            else if (item.ExpiresAt == null)
+                            {
+                                <span class="status-unlimited">
+                                    Бессрочный
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="status-active">
+                                    Действует
+                                </span>
+                            }
+                        </td>
+
+                        <td>
+                            @(item.ExpiresAt.HasValue
+                                ? item.ExpiresAt.Value.ToLocalTime()
+                                    .ToString("dd.MM.yyyy HH:mm")
+                                : "Бессрочно")
+                        </td>
+
+                        <td>
+                            <form method="post"
+                                  asp-page-handler="Delete"
+                                  asp-route-id="@item.Id"
+                                  onsubmit="return confirm('Удалить этот IP-адрес?');">
+
+                                <button type="submit"
+                                        class="btn btn-sm btn-outline-danger">
+                                    Удалить
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

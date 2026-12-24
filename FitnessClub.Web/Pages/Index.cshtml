@@ -1,10 +1,336 @@
-﻿@page
-@model IndexModel
+﻿
+@page
+@model FitnessClub.Web.Pages.IndexModel
+
 @{
-    ViewData["Title"] = "Home page";
+    ViewData["Title"] = "Главная";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="container py-4">
+
+    @if (Model.IsAdmin)
+    {
+        <div class="p-4 p-md-5 mb-4 rounded-4 text-white"
+             style="background: linear-gradient(120deg, #17243b, #294c69);">
+
+            <div class="row align-items-center">
+                <div class="col-lg-8">
+                    <div class="text-uppercase small mb-2"
+                         style="letter-spacing: 2px; color: #38d9a9;">
+                        Панель администратора
+                    </div>
+
+                    <h1 class="display-5 fw-bold mb-3">
+                        Добро пожаловать в FitnessClub
+                    </h1>
+
+                    <p class="lead mb-0 text-white-50">
+                        Управление клиентами, абонементами и посещениями
+                        в одной системе.
+                    </p>
+                </div>
+
+                <div class="col-lg-4 text-lg-end mt-4 mt-lg-0">
+                    <a asp-page="/Import" class="btn btn-success btn-lg px-4">
+                        Импорт Excel
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <h2 class="fw-bold mb-1">Общая статистика</h2>
+            <p class="text-muted">
+                Текущие данные из базы PostgreSQL
+            </p>
+        </div>
+
+        <div class="row g-3 mb-5">
+
+            <div class="col-md-6 col-xl-3">
+                <div class="card border-0 shadow-sm rounded-4 h-100">
+                    <div class="card-body p-4">
+                        <div class="text-muted mb-2">Клиенты</div>
+                        <div class="display-5 fw-bold">
+                            @Model.TotalClients
+                        </div>
+                        <div class="small text-muted mt-2">
+                            Всего зарегистрировано
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-xl-3">
+                <div class="card border-0 shadow-sm rounded-4 h-100">
+                    <div class="card-body p-4">
+                        <div class="text-muted mb-2">Абонементы</div>
+                        <div class="display-5 fw-bold">
+                            @Model.TotalMemberships
+                        </div>
+                        <div class="small text-muted mt-2">
+                            Всего оформлено
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-xl-3">
+                <div class="card border-0 shadow-sm rounded-4 h-100">
+                    <div class="card-body p-4">
+                        <div class="text-muted mb-2">Посещения</div>
+                        <div class="display-5 fw-bold">
+                            @Model.TotalVisits
+                        </div>
+                        <div class="small text-muted mt-2">
+                            Записей в истории
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-xl-3">
+                <div class="card border-0 shadow-sm rounded-4 h-100">
+                    <div class="card-body p-4">
+                        <div class="text-muted mb-2">Активные абонементы</div>
+                        <div class="display-5 fw-bold text-success">
+                            @Model.ActiveMemberships
+                        </div>
+                        <div class="small text-muted mt-2">
+                            На текущую дату
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <h2 class="fw-bold mb-3">Быстрые действия</h2>
+
+        <div class="row g-3 mb-5">
+
+            <div class="col-md-4">
+                <a asp-page="/MyMembership"
+                   class="card border-0 shadow-sm rounded-4 h-100 text-decoration-none text-dark">
+                    <div class="card-body p-4">
+                        <h5 class="fw-bold">Мой абонемент</h5>
+                        <p class="text-muted mb-0">
+                            Просмотр информации о клиентском абонементе.
+                        </p>
+                    </div>
+                </a>
+            </div>
+
+            <div class="col-md-4">
+                <a asp-page="/Import"
+                   class="card border-0 shadow-sm rounded-4 h-100 text-decoration-none text-dark">
+                    <div class="card-body p-4">
+                        <h5 class="fw-bold">Импорт Excel</h5>
+                        <p class="text-muted mb-0">
+                            Загрузка клиентов, абонементов и посещений.
+                        </p>
+                    </div>
+                </a>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm rounded-4 h-100">
+                    <div class="card-body p-4">
+                        <h5 class="fw-bold">База данных</h5>
+                        <p class="text-muted mb-0">
+                            PostgreSQL — хранение данных фитнес-клуба.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="card border-0 shadow-sm rounded-4">
+            <div class="card-body p-4">
+
+                <h4 class="fw-bold mb-1">Журнал действий</h4>
+                <p class="text-muted mb-3">
+                    Последние события системы
+                </p>
+
+                @if (Model.RecentLogs.Count == 0)
+                {
+                    <div class="alert alert-light border mb-0">
+                        Записей аудита пока нет.
+                    </div>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Дата и время</th>
+                                    <th>IP-адрес</th>
+                                    <th>Действие</th>
+                                    <th>Результат</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var log in Model.RecentLogs)
+                                {
+                                    <tr>
+                                        <td>
+                                            @log.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")
+                                        </td>
+                                        <td>@log.IpAddress</td>
+                                        <td>@log.Action</td>
+                                        <td>@log.Result</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+
+                <a asp-page="/AuditLogs"
+                   class="btn btn-outline-primary mt-3">
+                    Открыть весь журнал аудита
+                </a>
+
+            </div>
+        </div>
+    }
+    else if (Model.IsClient)
+    {
+        <div class="p-4 p-md-5 mb-4 rounded-4 text-white"
+             style="background: linear-gradient(120deg, #17243b, #294c69);">
+
+            <div class="text-uppercase small mb-2"
+                 style="letter-spacing: 2px; color: #38d9a9;">
+                Личный кабинет клиента
+            </div>
+
+            <h1 class="display-5 fw-bold mb-3">
+                Добро пожаловать!
+            </h1>
+
+            <p class="lead mb-0 text-white-50">
+                @Model.ClientName
+            </p>
+        </div>
+
+        <h2 class="fw-bold mb-3">Мой абонемент</h2>
+
+        @if (Model.ClientMembership == null)
+        {
+            <div class="alert alert-warning rounded-4">
+                У вас пока нет оформленного абонемента.
+                Обратитесь к администратору фитнес-клуба.
+            </div>
+        }
+        else
+        {
+            var membership = Model.ClientMembership;
+            var today = DateOnly.FromDateTime(DateTime.Today);
+
+            var isActive = membership.StartDate <= today &&
+                           membership.EndDate >= today &&
+                           (membership.RemainingVisits == null ||
+                            membership.RemainingVisits > 0);
+
+            <div class="card border-0 shadow-sm rounded-4 mb-4">
+                <div class="card-body p-4">
+
+                    <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
+                        <div>
+                            <div class="text-muted mb-2">
+                                Тип абонемента
+                            </div>
+                            <h3 class="fw-bold">
+                                @membership.Type
+                            </h3>
+                        </div>
+
+                        @if (isActive)
+                        {
+                            <span class="badge bg-success fs-6">
+                                Активен
+                            </span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-secondary fs-6">
+                                Не активен
+                            </span>
+                        }
+                    </div>
+
+                    <hr />
+
+                    <div class="row g-4">
+
+                        <div class="col-md-4">
+                            <div class="text-muted small">
+                                Дата начала
+                            </div>
+                            <div class="fs-5 fw-semibold">
+                                @membership.StartDate.ToString("dd.MM.yyyy")
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="text-muted small">
+                                Дата окончания
+                            </div>
+                            <div class="fs-5 fw-semibold">
+                                @membership.EndDate.ToString("dd.MM.yyyy")
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="text-muted small">
+                                Остаток посещений
+                            </div>
+                            <div class="fs-5 fw-semibold text-success">
+                                @if (membership.RemainingVisits == null)
+                                {
+                                    <span>Без ограничений</span>
+                                }
+                                else
+                                {
+                                    <span>@membership.RemainingVisits</span>
+                                }
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        }
+
+        <div class="row g-3">
+
+            <div class="col-md-6">
+                <a asp-page="/MyMembership"
+                   class="card border-0 shadow-sm rounded-4 h-100 text-decoration-none text-dark">
+                    <div class="card-body p-4">
+                        <h4 class="fw-bold">Мой абонемент и чек-ин</h4>
+                        <p class="text-muted mb-0">
+                            Посмотреть подробную информацию,
+                            отметить посещение и проверить историю.
+                        </p>
+                    </div>
+                </a>
+            </div>
+
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-danger rounded-4">
+            <h4 class="alert-heading">Доступ не предоставлен</h4>
+            <p class="mb-0">
+                Ваш IP-адрес не зарегистрирован в системе
+                или срок доступа истёк. Обратитесь к администратору.
+            </p>
+        </div>
+    }
+
 </div>

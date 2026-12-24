@@ -1,0 +1,184 @@
+﻿
+@page
+@model FitnessClub.Web.Pages.ImportModel
+
+@{
+    ViewData["Title"] = "Импорт Excel";
+}
+
+<div class="container py-4">
+    <h1 class="mb-2">Импорт данных фитнес-клуба</h1>
+    <p class="text-muted mb-4">
+        Загрузка клиентов, абонементов и посещений из Excel.
+    </p>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <h5 class="card-title">Выберите файл Excel</h5>
+
+            <form method="post" enctype="multipart/form-data">
+                <div class="mb-3">
+                    <input asp-for="Upload"
+                           type="file"
+                           class="form-control"
+                           accept=".xlsx" />
+                </div>
+
+                <button type="submit" class="btn btn-primary">
+                    Проверить и обработать файл
+                </button>
+            </form>
+        </div>
+    </div>
+
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div class="alert alert-danger">
+            <div asp-validation-summary="All"></div>
+        </div>
+    }
+
+    @if (Model.Result != null)
+    {
+        <h3 class="mb-3">Результаты проверки Excel</h3>
+
+        <div class="row g-3 mb-4">
+            <div class="col-md-4">
+                <div class="card border-success h-100">
+                    <div class="card-body">
+                        <h6>Клиенты</h6>
+                        <h3 class="text-success">
+                            @Model.Result.ClientsImported
+                        </h3>
+                        <span class="text-muted">
+                            Отклонено: @Model.Result.ClientsRejected
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card border-success h-100">
+                    <div class="card-body">
+                        <h6>Абонементы</h6>
+                        <h3 class="text-success">
+                            @Model.Result.MembershipsImported
+                        </h3>
+                        <span class="text-muted">
+                            Отклонено: @Model.Result.MembershipsRejected
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card border-success h-100">
+                    <div class="card-body">
+                        <h6>Посещения</h6>
+                        <h3 class="text-success">
+                            @Model.Result.VisitsImported
+                        </h3>
+                        <span class="text-muted">
+                            Отклонено: @Model.Result.VisitsRejected
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="alert alert-info">
+            Всего обработано записей:
+            <strong>@(Model.Result.TotalImported + Model.Result.TotalRejected)</strong>.
+            Принято:
+            <strong>@Model.Result.TotalImported</strong>.
+            Отклонено:
+            <strong>@Model.Result.TotalRejected</strong>.
+        </div>
+
+        @if (ViewData.ModelState.IsValid)
+        {
+            <h3 class="mb-3">Результат сохранения в PostgreSQL</h3>
+
+            <div class="card shadow-sm mb-4">
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-bordered text-center align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Тип данных</th>
+                                    <th>Сохранено новых</th>
+                                    <th>Пропущено (уже есть)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Клиенты</td>
+                                    <td class="text-success fw-bold">
+                                        @Model.Result.ClientsSaved
+                                    </td>
+                                    <td>
+                                        @Model.Result.ClientsSkipped
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Абонементы</td>
+                                    <td class="text-success fw-bold">
+                                        @Model.Result.MembershipsSaved
+                                    </td>
+                                    <td>
+                                        @Model.Result.MembershipsSkipped
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Посещения</td>
+                                    <td class="text-success fw-bold">
+                                        @Model.Result.VisitsSaved
+                                    </td>
+                                    <td>
+                                        @Model.Result.VisitsSkipped
+                                    </td>
+                                </tr>
+                            </tbody>
+                            <tfoot class="table-light">
+                                <tr>
+                                    <th>Всего</th>
+                                    <th>@Model.Result.TotalSaved</th>
+                                    <th>@Model.Result.TotalSkipped</th>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="alert alert-success">
+                Импорт завершён. Данные успешно обработаны и сохранены
+                в рамках транзакции PostgreSQL.
+            </div>
+        }
+
+        @if (Model.Result.Errors.Any())
+        {
+            <div class="card border-danger">
+                <div class="card-header bg-danger text-white">
+                    Ошибки проверки данных
+                </div>
+
+                <div class="card-body">
+                    <ul class="mb-0">
+                        @foreach (var error in Model.Result.Errors)
+                        {
+                            <li>@error</li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="alert alert-success">
+                Ошибок проверки данных не обнаружено.
+            </div>
+        }
+    }
+</div>

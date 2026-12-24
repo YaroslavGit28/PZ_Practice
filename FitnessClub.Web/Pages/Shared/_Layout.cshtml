@@ -1,35 +1,137 @@
-﻿<!DOCTYPE html>
-<html lang="en">
+﻿
+@using System.Net
+@using FitnessClub.Web.Data
+@using Microsoft.EntityFrameworkCore
+
+@inject ApplicationDbContext DbContext
+
+@{
+    var remoteIp = Context.Connection.RemoteIpAddress;
+
+    if (remoteIp != null && remoteIp.IsIPv4MappedToIPv6)
+    {
+        remoteIp = remoteIp.MapToIPv4();
+    }
+
+    if (remoteIp != null && IPAddress.IsLoopback(remoteIp))
+    {
+        remoteIp = IPAddress.Loopback;
+    }
+
+    var currentIp = remoteIp?.ToString();
+
+    var isAdmin = false;
+    var isClient = false;
+
+    if (!string.IsNullOrEmpty(currentIp))
+    {
+        var access = await DbContext.IpAccesses
+            .AsNoTracking()
+            .FirstOrDefaultAsync(x =>
+                x.IpAddress == currentIp &&
+                (x.ExpiresAt == null ||
+                 x.ExpiresAt > DateTime.UtcNow));
+
+        isAdmin = access?.Role == "Администратор";
+        isClient = access?.Role == "Клиент";
+    }
+}
+
+<!DOCTYPE html>
+<html lang="ru">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - FitnessClub.Web</title>
+
+    <title>@ViewData["Title"] - FitnessClub</title>
+
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/FitnessClub.Web.styles.css" asp-append-version="true" />
 </head>
+
 <body>
     <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container">
-                <a class="navbar-brand" asp-area="" asp-page="/Index">FitnessClub.Web</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
+        <nav class="navbar navbar-expand-sm navbar-light bg-white border-bottom box-shadow mb-3">
+            <div class="container-fluid">
+
+                <a class="navbar-brand fw-bold" asp-page="/Index">
+                    FitnessClub
+                </a>
+
+                <button class="navbar-toggler"
+                        type="button"
+                        data-bs-toggle="collapse"
+                        data-bs-target=".navbar-collapse"
+                        aria-controls="navbarSupportedContent"
+                        aria-expanded="false"
+                        aria-label="Переключить навигацию">
                     <span class="navbar-toggler-icon"></span>
                 </button>
+
                 <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
                     <ul class="navbar-nav flex-grow-1">
+
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-page="/Index">Home</a>
+                            <a class="nav-link text-dark" asp-page="/Index">
+                                Главная
+                            </a>
                         </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-page="/Privacy">Privacy</a>
-                        </li>
+
+                        @if (isClient)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-page="/MyMembership">
+                                    Мой абонемент
+                                </a>
+                            </li>
+                        }
+
+                        @if (isAdmin)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-page="/Import">
+                                    Импорт Excel
+                                </a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-page="/IpAccess">
+                                    Управление IP-доступом
+                                </a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-page="/Memberships">
+                                    Продление абонементов
+                                </a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-page="/Analytics">
+                                    Аналитика
+                                </a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-page="/AuditLogs">
+                                    Журнал аудита
+                                </a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-page="/DeviceSessions">
+                                    Сессии устройств
+                                </a>
+                            </li>
+                        }
+
                     </ul>
                 </div>
             </div>
         </nav>
     </header>
+
     <div class="container">
         <main role="main" class="pb-3">
             @RenderBody()
@@ -38,7 +140,7 @@
 
     <footer class="border-top footer text-muted">
         <div class="container">
-            &copy; 2026 - FitnessClub.Web - <a asp-area="" asp-page="/Privacy">Privacy</a>
+            &copy; 2026 - FitnessClub
         </div>
     </footer>
 

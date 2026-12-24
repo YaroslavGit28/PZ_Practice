@@ -1,0 +1,11 @@
+.env
+.env.*
+!.env.example
+
+**/bin/
+**/obj/
+.vs/
+.vscode/
+
+FitnessClub.Web/appsettings.Development.json
+FitnessClub.Web/appsettings.Development.json
